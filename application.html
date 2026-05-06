@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POLSA AWARD - Contestant Application</title>
+    <link rel="icon" href="logo.png.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, onValue, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPaY2P7kdPa9OwqGQHXjjTqcOpMXND2GQ",
+            authDomain: "imssbn-9d69a.firebaseapp.com",
+            databaseURL: "https://imssbn-9d69a-default-rtdb.firebaseio.com",
+            projectId: "imssbn-9d69a",
+            storageBucket: "imssbn-9d69a.firebasestorage.app",
+            messagingSenderId: "423180206377",
+            appId: "1:423180206377:web:ce565e45cee8245ec9b738",
+            measurementId: "G-M525MEMW7D"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const storage = getStorage(app);
+
+        window.firebaseApp = app;
+        window.firebaseDB = db;
+        window.firebaseStorage = storage;
+        window.firebaseRefs = { ref, onValue, push, storageRef, uploadBytes, getDownloadURL };
+    </script>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="index.html" class="logo">
+                <img src="logo.png.png" alt="POLSA AWARD Logo">
+                <h1>POLSA AWARD Application</h1>
+            </a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section id="application-form-section" class="fade-in" style="padding: 80px 0;">
+            <h2 style="text-align: center; margin-bottom: 40px; color: var(--primary-emerald); font-size: 2.2rem; font-weight: 800;">Nominee Registration</h2>
+            <div class="premium-form">
+                <form id="contestant-application-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="applicant-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Academic Level</label>
+                        <input type="text" id="applicant-level" placeholder="e.g. 400 Level" required>
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp Number</label>
+                        <input type="tel" id="applicant-whatsapp" placeholder="e.g. +234..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Award Category</label>
+                        <select id="applicant-category" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Profile Picture</label>
+                        <input type="file" id="applicant-image" accept="image/*" required>
+                    </div>
+                    <button type="submit" id="submit-btn" class="btn-premium" style="width: 100%; margin-top: 10px;">Submit Application</button>
+                </form>
+                <div id="form-feedback" style="margin-top: 25px; text-align: center; display: none;"></div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="application_form.js"></script>
+</body>
+</html>

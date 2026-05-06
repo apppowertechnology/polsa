@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POLSA AWARD Admin Panel</title>
+    <link rel="icon" href="logo.png.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, onValue, push, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPaY2P7kdPa9OwqGQHXjjTqcOpMXND2GQ",
+            authDomain: "imssbn-9d69a.firebaseapp.com",
+            databaseURL: "https://imssbn-9d69a-default-rtdb.firebaseio.com",
+            projectId: "imssbn-9d69a",
+            storageBucket: "imssbn-9d69a.firebasestorage.app",
+            messagingSenderId: "423180206377",
+            appId: "1:423180206377:web:ce565e45cee8245ec9b738",
+            measurementId: "G-M525MEMW7D"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.firebaseApp = app;
+        window.firebaseDB = db;
+        window.firebaseRefs = { ref, onValue, push, set, remove };
+    </script>
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <img src="logo.png.png" alt="POLSA AWARD Logo">
+                <h1>POLSA AWARD Admin Panel</h1>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section id="admin-login" style="padding: 120px 0; min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <h2>Admin Access</h2>
+            <div class="p-card" style="width: 100%; max-width: 400px; border-top: 4px solid var(--primary-emerald);">
+                <div id="login-status" class="login-status"></div>
+                <form id="login-form">
+                    <input type="password" id="admin-password" placeholder="Enter Security Code" class="premium-input" style="width: 100%; margin-bottom: 25px;" required>
+                    <button type="submit" class="btn-premium" style="width: 100%;">Unlock Dashboard</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="admin-dashboard" style="display: none;">
+            <h2>Admin Dashboard</h2>
+
+            <div class="stats-grid" style="margin-bottom: 40px;">
+                <div class="stat-card"><span class="value" id="total-votes">0</span><span class="label">Total Votes</span></div>
+                <div class="stat-card"><span class="value" id="total-revenue">₦0</span><span class="label">Total Revenue</span></div>
+                <div class="stat-card"><span class="value" id="total-contestants">0</span><span class="label">Contestants</span></div>
+                <div class="stat-card"><span class="value" id="total-transactions">0</span><span class="label">Transactions</span></div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Add New Category</h3>
+                <form id="add-category-form">
+                    <input type="text" id="category-name" placeholder="Category Name" required>
+                    <button type="submit" class="vote-button">Add Category</button>
+                </form>
+                <div id="categories-list">
+                    <h4>Existing Categories:</h4>
+                    <ul id="current-categories"></ul>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Add New Contestant</h3>
+                <form id="add-contestant-form">
+                    <input type="text" id="contestant-name" placeholder="Contestant Name" required>
+                    <input type="text" id="contestant-level" placeholder="Level (e.g., 100 Level)" required>
+                    <select id="contestant-category" required>
+                        <option value="">Select Category</option>
+                        <!-- Categories will be loaded here -->
+                    </select>
+                    <input type="file" id="contestant-image" accept="image/*" required>
+                    <button type="submit" class="vote-button">Add Contestant</button>
+                </form>
+            </div>
+
+            <div class="admin-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="margin: 0;">Approved Contestants</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="export-csv-btn" class="btn-premium" style="padding: 10px 15px; font-size: 0.8rem; background: var(--primary-teal);">Export CSV</button>
+                        <button id="export-pdf-btn" class="btn-premium" style="padding: 10px 15px; font-size: 0.8rem; background: var(--primary-teal);">Export PDF</button>
+                    </div>
+                </div>
+                <div id="approved-contestants-list">
+                    <!-- Approved contestants will be loaded here -->
+                    <p>No approved contestants yet.</p>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Pending Applications</h3>
+                <div id="pending-applications-list">
+                    <!-- Pending applications will be loaded here -->
+                    <p>No pending applications.</p>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Voting Statistics</h3>
+                <p>Total Votes: <span id="total-votes">0</span></p>
+                <p>Total Revenue: ₦<span id="total-revenue">0</span></p>
+            </div>
+
+            <div class="admin-section">
+                <h3>Transactions</h3>
+                <div class="transaction-controls" style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="transaction-search" placeholder="Search transactions..." class="admin-input" style="flex-grow: 1;">
+                    <select id="transaction-status-filter" class="admin-select">
+                        <option value="all">All Statuses</option>
+                        <option value="success">Success</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                    <button id="delete-all-transactions-btn" class="btn-premium" style="background: #dc3545; padding: 10px 15px; font-size: 0.8rem; min-width: auto;">Delete All</button>
+                </div>
+                <div class="table-container">
+                <table id="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Contestant</th>
+                            <th>Votes</th>
+                            <th>Amount (₦)</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        <!-- Transactions will be loaded here -->
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Image Modal -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content" style="background: transparent; box-shadow: none; padding: 0; max-width: 90vw; position: relative;">
+            <span class="close-image-modal" style="position: absolute; top: -45px; right: 0; font-size: 40px; cursor: pointer; color: white; line-height: 1;">&times;</span>
+            <img id="full-image" src="" alt="Full Profile" style="width: 100%; max-height: 80vh; object-fit: contain; border-radius: 12px; box-shadow: 0 0 50px rgba(0,0,0,0.5);">
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

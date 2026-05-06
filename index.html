@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POLSA AWARD - Student Voting Platform</title>
+    <link rel="icon" href="logo.png.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics.js";
+        import { getDatabase, ref, onValue, update, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPaY2P7kdPa9OwqGQHXjjTqcOpMXND2GQ",
+            authDomain: "imssbn-9d69a.firebaseapp.com",
+            databaseURL: "https://imssbn-9d69a-default-rtdb.firebaseio.com",
+            projectId: "imssbn-9d69a",
+            storageBucket: "imssbn-9d69a.firebasestorage.app",
+            messagingSenderId: "423180206377",
+            appId: "1:423180206377:web:ce565e45cee8245ec9b738",
+            measurementId: "G-M525MEMW7D"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getDatabase(app);
+
+        window.firebaseApp = app;
+        window.firebaseDB = db;
+        window.firebaseRefs = { ref, onValue, update, push, serverTimestamp };
+    </script>
+    <!-- Paystack Pop SDK -->
+    <script src="https://js.paystack.co/v2/inline.js"></script>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <img src="logo.png.png" alt="POLSA AWARD Logo">
+                <h1>POLSA AWARD</h1>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Excellence Recognized</h1>
+            <p>Empowering the voice of Political Science students through transparent and secure voting. Select a category below to support your candidate.</p>
+            <div style="width: 80px; height: 4px; background: var(--primary-emerald); margin: 0 auto; border-radius: 2px;"></div>
+        </section>
+
+        <section id="category-selection">
+            <div class="category-header-styled">
+                <h2>Award Categories</h2>
+            </div>
+            <div class="categories-grid" id="categories-container">
+                <!-- Categories will be loaded here by application.js -->
+            </div>
+        </section>
+
+        <section id="contestant-display" style="display: none;">
+            <div class="display-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 20px; flex-wrap: wrap;">
+                <button id="back-to-categories" class="btn-premium" style="background: #667c71; margin-bottom: 0;">&larr; Back</button>
+                <input type="text" id="contestant-search" placeholder="Search contestant by name..." class="premium-input" style="flex: 1; min-width: 250px;">
+            </div>
+            <div class="category-header-styled" style="border-bottom: none;">
+                <h2 id="selected-category-name"></h2>
+            </div>
+            <div class="card-grid" id="contestants-container">
+                <!-- Contestants will be loaded here by application.js -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Voting Modal -->
+    <div id="voting-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" style="position: absolute; top: 15px; right: 25px; font-size: 30px; cursor: pointer; color: #aaa;">&times;</span>
+            <h3 style="text-align: center; color: var(--primary-emerald); margin-bottom: 25px; font-size: 1.8em;">Vote for <span id="modal-contestant-name"></span></h3>
+            <div class="vote-options" style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="email" id="voter-email" placeholder="Your Email Address" style="padding: 12px; border: 1px solid #e0e0e0; border-radius: 10px; font-size: 1em; text-align: center;" required>
+                <input type="number" id="custom-votes" placeholder="Custom Votes (e.g., 200)" min="1" style="padding: 12px; border: 1px solid #e0e0e0; border-radius: 10px; font-size: 1em; text-align: center;">
+                <p class="total-amount" style="font-size: 1.5em; font-weight: bold; margin-top: 20px; text-align: center; color: var(--primary-dark);">Total: <span id="total-amount">₦0</span></p>
+                <button id="pay-button" class="btn-premium" style="width: 100%; margin-top: 20px;">Pay Now</button>
+            </div>
+        </div>
+    </div>
+
+    <footer style="padding: 60px 0 30px; border-top: 1px solid var(--glass-border); margin-top: 80px; text-align: center;">
+        <div class="container">
+            <img src="logo.png.png" alt="Logo" style="height: 40px; margin-bottom: 20px; opacity: 0.8;">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">&copy; 2026 POLSA AWARD. All Rights Reserved. developed by app power technology</p>
+        </div>
+    </footer>
+
+    <script type="module" src="application.js"></script>
+</body>
+</html>
